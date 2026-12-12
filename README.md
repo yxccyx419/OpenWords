@@ -4,6 +4,20 @@ OpenWords is a Windows word processor built with C++23 and Qt Quick. Write HTML 
 
 **[Build on Windows](#build-on-windows)** · [Word support](#enable-docx-and-pdf) · [Keyboard shortcuts](#using-openwords) · [MIT license](LICENSE)
 
+## Install on Windows
+
+**[Download OpenWords 0.2.0 for Windows x64](https://github.com/yxccyx419/OpenWords/releases/download/v0.2.0/OpenWords-0.2.0-Windows-x64-Setup.exe)** · [All releases](https://github.com/yxccyx419/OpenWords/releases)
+
+Run the installer, then open **OpenWords** from Start. Setup installs for your account and leaves your default apps unchanged. You can remove it from **Settings → Apps**.
+
+HTML editing works immediately. **For DOCX editing and PDF export**, install [64-bit LibreOffice](https://www.libreoffice.org/download/download-libreoffice/) and restart OpenWords. The installer includes `openwords-convert.exe` and uses your local LibreOffice installation.
+
+This release is unsigned, so Windows may show an unknown publisher warning. To check the download, compare the output below with [SHA256SUMS.txt](https://github.com/yxccyx419/OpenWords/releases/download/v0.2.0/SHA256SUMS.txt).
+
+```powershell
+Get-FileHash .\OpenWords-0.2.0-Windows-x64-Setup.exe -Algorithm SHA256
+```
+
 ## Build on Windows
 
 Install Visual Studio 2022 or newer with **Desktop development with C++**, CMake 3.22 or newer with support for your Visual Studio version, and a Qt 6.8 or newer MSVC x64 kit. Include Qt Quick, Quick Controls, Quick Dialogs, SVG and Test.
@@ -94,6 +108,18 @@ windeployqt --release --qmldir . --no-translations build\package\OpenWords.exe
 ```
 
 Keep the package folder together and launch `build\package\OpenWords.exe`. Word support still requires LibreOffice on the target machine.
+
+## Build the installer
+
+Use a clean Office-enabled Release build with Qt 6.8.3, Python 3.10 or newer, and [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7.3. In a Visual Studio Developer PowerShell, run the following from the repository root. Adjust the ISCC path if needed.
+
+```powershell
+$crt = Get-ChildItem "$env:VCToolsRedistDir\x64\Microsoft.VC*.CRT" -Directory | Select-Object -First 1
+$iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+python -B scripts/package-windows.py --build build --crt $crt.FullName --iscc $iscc
+```
+
+The [packaging script](scripts/package-windows.py) downloads and verifies the matching Qt source archives. Use `--qt-sources <directory>` to reuse downloaded archives. Publish the installer, Qt source ZIP and checksum file from `build\installer` together.
 
 ## License
 
